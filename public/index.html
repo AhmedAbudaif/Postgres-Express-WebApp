@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة عنصر إلى قاعدة البيانات</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 50px; }
+        #message { margin-top: 20px; color: green; }
+        /* يمكنك إضافة تنسيقات CSS هنا */
+    </style>
+</head>
+<body>
+    <h1>إضافة عنصر جديد</h1>
+
+    <input type="text" id="itemInput" placeholder="اكتب هنا...">
+    
+    <button onclick="addItem()">إضافة إلى قاعدة البيانات</button>
+    
+    <p id="message"></p>
+
+    <script>
+        // دالة JavaScript التي يتم استدعاؤها عند الضغط على الزر
+        async function addItem() {
+            const inputElement = document.getElementById('itemInput');
+            const itemText = inputElement.value;
+            const messageElement = document.getElementById('message');
+
+            if (itemText.trim() === "") {
+                messageElement.textContent = "الرجاء إدخال نص.";
+                messageElement.style.color = "red";
+                return;
+            }
+
+            try {
+                // استخدام Fetch API لإرسال طلب POST إلى الواجهة الخلفية
+                const response = await fetch('/api/add-item', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ itemText: itemText })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageElement.textContent = `تم الإضافة بنجاح: ${data.item.item_text} (ID: ${data.item.id})`;
+                    messageElement.style.color = "green";
+                    inputElement.value = ''; // مسح مربع النص
+                } else {
+                    messageElement.textContent = `خطأ: ${data.error || 'فشل الإضافة'}`;
+                    messageElement.style.color = "red";
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                messageElement.textContent = 'حدث خطأ في الاتصال بالخادم.';
+                messageElement.style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>
